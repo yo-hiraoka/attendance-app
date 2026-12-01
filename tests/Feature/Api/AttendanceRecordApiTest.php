@@ -303,6 +303,21 @@ class AttendanceRecordApiTest extends TestCase
         ]);
     }
 
+    public function test_missing_required_fields_return_422_with_japanese_messages(): void
+    {
+        $user = User::factory()->create();
+
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/v1/attendance-records', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['date', 'clock_in'])
+            ->assertJsonPath('errors.date.0', '勤怠日は必須です。')
+            ->assertJsonPath('errors.clock_in.0', '出勤時刻は必須です。');
+
+        $this->assertDatabaseCount('attendances', 0);
+    }
+
     public function test_duplicate_attendance_is_rejected(): void
     {
         $user = User::factory()->create();
