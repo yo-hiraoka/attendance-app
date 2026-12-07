@@ -94,6 +94,25 @@ class AuthenticationMessagesTest extends TestCase
         ]);
     }
 
+    public function test_login_missing_only_one_credential_shows_japanese_message(): void
+    {
+        foreach (['/login', '/admin/login'] as $url) {
+            $this->post($url, [
+                'email' => '',
+                'password' => 'password123',
+            ])->assertSessionHasErrors([
+                'email' => 'メールアドレスを入力してください',
+            ]);
+
+            $this->post($url, [
+                'email' => 'test@example.com',
+                'password' => '',
+            ])->assertSessionHasErrors([
+                'password' => 'パスワードを入力してください',
+            ]);
+        }
+    }
+
     public function test_user_login_failure_has_expected_message(): void
     {
         User::factory()->create([
