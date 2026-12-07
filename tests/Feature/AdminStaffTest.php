@@ -114,6 +114,7 @@ class AdminStaffTest extends TestCase
 
         $this->createAttendance($staff, '2026-10-09');
         $this->createAttendance($staff, '2026-11-09');
+        $this->createAttendance($staff, '2026-12-09');
 
         $url = route('admin.staff.attendance', ['id' => $staff->id]);
 
@@ -128,6 +129,13 @@ class AdminStaffTest extends TestCase
         $this->get($url.'?date=2026-10')
             ->assertOk()
             ->assertSee('10/09')
+            ->assertDontSee('11/09')
+            ->assertDontSee('12/09');
+
+        $this->get($url.'?date=2026-12')
+            ->assertOk()
+            ->assertSee('12/09')
+            ->assertDontSee('10/09')
             ->assertDontSee('11/09');
     }
 
