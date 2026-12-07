@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Attendance;
 use App\Models\User;
+use App\Policies\AttendanceRecordPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
@@ -11,6 +12,20 @@ use Tests\TestCase;
 class AttendanceRecordPolicyTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_before_allows_admin_and_defers_other_users(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => 'admin'])->save();
+        $user = User::factory()->create();
+
+        $policy = new AttendanceRecordPolicy();
+
+        $this->assertTrue($policy->before($admin, 'update'));
+        $this->assertTrue($policy->before($admin, 'delete'));
+        $this->assertNull($policy->before($user, 'update'));
+        $this->assertNull($policy->before($user, 'delete'));
+    }
 
     public function test_owner_can_update_and_delete(): void
     {
