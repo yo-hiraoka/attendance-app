@@ -145,6 +145,10 @@ class AttendanceStampingTest extends TestCase
             ->post('/attendance', ['action' => 'clock_in'])
             ->assertRedirect();
 
+        $this->get('/attendance')
+            ->assertOk()
+            ->assertSee('name="action" value="clock_out"', false);
+
         $this->travelTo(
             CarbonImmutable::parse('2026-11-09 18:00:00', 'Asia/Tokyo')
         );
@@ -159,7 +163,14 @@ class AttendanceStampingTest extends TestCase
 
         $this->get('/attendance')
             ->assertSee('退勤済')
-            ->assertSee('お疲れ様でした。');
+            ->assertSee('お疲れ様でした。')
+            ->assertDontSee('name="action" value="clock_in"', false);
+
+        $this->get('/attendance/list?date=2026-11')
+            ->assertOk()
+            ->assertSee('11/09')
+            ->assertSee('09:00')
+            ->assertSee('18:00');
 
         $this->post('/attendance', ['action' => 'clock_out'])
             ->assertSessionHasErrors('action');
