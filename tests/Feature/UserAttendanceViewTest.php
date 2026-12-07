@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Attendance;
 use App\Models\BreakTime;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -64,7 +65,7 @@ class UserAttendanceViewTest extends TestCase
     public function test_monthly_list_defaults_to_current_jst_month_and_displays_adjacent_months(): void
     {
         $this->travelTo(
-            \Carbon\CarbonImmutable::parse('2026-11-09 00:05:00', 'Asia/Tokyo')
+            CarbonImmutable::parse('2026-11-09 00:05:00', 'Asia/Tokyo')
         );
 
         $user = User::factory()->create();
