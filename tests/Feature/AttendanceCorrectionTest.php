@@ -52,6 +52,55 @@ class AttendanceCorrectionTest extends TestCase
         $this->assertDatabaseCount('correction_request_breaks', 2);
     }
 
+    public function test_submitted_request_is_visible_to_admin_and_moves_to_approved_tab(): void
+    {
+        $user = User::factory()->create(['name' => '申請連携テスト社員']);
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => 'admin'])->save();
+        $attendance = $this->attendanceFor($user);
+
+        $this->actingAs($user)
+            ->post('/attendance/'.$attendance->id, $this->input())
+            ->assertRedirect();
+
+        $request = \App\Models\StampCorrectionRequest::query()
+            ->where('attendance_id', $attendance->id)
+            ->firstOrFail();
+
+        $this->get('/stamp_correction_request/list')
+            ->assertOk()
+            ->assertSee('承認待ち')
+            ->assertSee('打刻時刻に誤りがあったため')
+            ->assertSee(route('attendance.show', ['id' => $attendance->id]));
+
+        $this->actingAs($admin)
+            ->get(route('admin.correction.list'))
+            ->assertOk()
+            ->assertSee('申請連携テスト社員')
+            ->assertSee('打刻時刻に誤りがあったため')
+            ->assertSee(route('admin.correction.show', ['id' => $request->id]));
+
+        $this->get(route('admin.correction.show', ['id' => $request->id]))
+            ->assertOk()
+            ->assertSee('09:30')
+            ->assertSee('18:30')
+            ->assertSee('打刻時刻に誤りがあったため');
+
+        $this->post(route('admin.correction.approve', ['id' => $request->id]))
+            ->assertRedirect();
+
+        $this->actingAs($user)
+            ->get('/stamp_correction_request/list')
+            ->assertOk()
+            ->assertSee('承認済み')
+            ->assertSee('打刻時刻に誤りがあったため');
+
+        $this->assertDatabaseHas('stamp_correction_requests', [
+            'id' => $request->id,
+            'status' => 'approved',
+        ]);
+    }
+
     public function test_original_attendance_remains_unchanged(): void
     {
         $user = User::factory()->create();
