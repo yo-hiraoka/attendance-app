@@ -85,6 +85,59 @@ class AdminAttendanceTest extends TestCase
             ->assertSee('?date=2026-11-10');
     }
 
+    public function test_admin_daily_list_defaults_to_today_and_shows_adjacent_days(): void
+    {
+        $this->travelTo(
+            \Carbon\CarbonImmutable::parse('2026-11-09 00:05:00', 'Asia/Tokyo')
+        );
+
+        $admin = $this->admin();
+        $first = User::factory()->create(['name' => '社員甲']);
+        $second = User::factory()->create(['name' => '社員乙']);
+        $previous = User::factory()->create(['name' => '前日社員']);
+        $next = User::factory()->create(['name' => '翌日社員']);
+
+        $this->attendance($first);
+        $this->attendance($second);
+
+        Attendance::factory()->create([
+            'user_id' => $previous->id,
+            'work_date' => '2026-11-08',
+        ]);
+
+        Attendance::factory()->create([
+            'user_id' => $next->id,
+            'work_date' => '2026-11-10',
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin/attendance/list')
+            ->assertOk()
+            ->assertSee('2026/11/09')
+            ->assertSee('社員甲')
+            ->assertSee('社員乙')
+            ->assertDontSee('前日社員')
+            ->assertDontSee('翌日社員')
+            ->assertSee('?date=2026-11-08')
+            ->assertSee('?date=2026-11-10');
+
+        $this->get('/admin/attendance/list?date=2026-11-08')
+            ->assertOk()
+            ->assertSee('2026/11/08')
+            ->assertSee('前日社員')
+            ->assertDontSee('社員甲')
+            ->assertDontSee('社員乙')
+            ->assertDontSee('翌日社員');
+
+        $this->get('/admin/attendance/list?date=2026-11-10')
+            ->assertOk()
+            ->assertSee('2026/11/10')
+            ->assertSee('翌日社員')
+            ->assertDontSee('社員甲')
+            ->assertDontSee('社員乙')
+            ->assertDontSee('前日社員');
+    }
+
     public function test_admin_can_view_attendance_detail(): void
     {
         $admin = $this->admin();
