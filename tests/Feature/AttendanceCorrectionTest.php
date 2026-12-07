@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Attendance;
+use App\Models\StampCorrectionRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -63,7 +64,7 @@ class AttendanceCorrectionTest extends TestCase
             ->post('/attendance/'.$attendance->id, $this->input())
             ->assertRedirect();
 
-        $request = \App\Models\StampCorrectionRequest::query()
+        $request = StampCorrectionRequest::query()
             ->where('attendance_id', $attendance->id)
             ->firstOrFail();
 
