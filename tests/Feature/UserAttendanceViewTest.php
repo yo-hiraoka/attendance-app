@@ -61,6 +61,46 @@ class UserAttendanceViewTest extends TestCase
             ->assertSee('?date=2026-12');
     }
 
+    public function test_monthly_list_defaults_to_current_jst_month_and_displays_adjacent_months(): void
+    {
+        $this->travelTo(
+            \Carbon\CarbonImmutable::parse('2026-11-09 00:05:00', 'Asia/Tokyo')
+        );
+
+        $user = User::factory()->create();
+
+        foreach (['2026-10-09', '2026-11-09', '2026-12-09'] as $date) {
+            Attendance::factory()->create([
+                'user_id' => $user->id,
+                'work_date' => $date,
+            ]);
+        }
+
+        $this->actingAs($user)
+            ->get('/attendance/list')
+            ->assertOk()
+            ->assertSee('2026/11')
+            ->assertSee('11/09')
+            ->assertDontSee('10/09')
+            ->assertDontSee('12/09')
+            ->assertSee('?date=2026-10')
+            ->assertSee('?date=2026-12');
+
+        $this->get('/attendance/list?date=2026-10')
+            ->assertOk()
+            ->assertSee('2026/10')
+            ->assertSee('10/09')
+            ->assertDontSee('11/09')
+            ->assertDontSee('12/09');
+
+        $this->get('/attendance/list?date=2026-12')
+            ->assertOk()
+            ->assertSee('2026/12')
+            ->assertSee('12/09')
+            ->assertDontSee('10/09')
+            ->assertDontSee('11/09');
+    }
+
     public function test_invalid_month_is_rejected(): void
     {
         $user = User::factory()->create();
@@ -105,7 +145,7 @@ class UserAttendanceViewTest extends TestCase
 
     public function test_detail_displays_break_times_in_jst(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['name' => '詳細確認ユーザー']);
 
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
@@ -124,6 +164,9 @@ class UserAttendanceViewTest extends TestCase
             ->get('/attendance/'.$attendance->id)
             ->assertOk()
             ->assertSee('勤怠詳細')
+            ->assertSee('value="詳細確認ユーザー"', false)
+            ->assertSee('value="2026年"', false)
+            ->assertSee('value="11月9日"', false)
             ->assertSee('12:00')
             ->assertSee('12:30')
             ->assertSee('09:00')
