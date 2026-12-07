@@ -250,7 +250,21 @@ class AttendanceReportTest extends TestCase
                     && collect($trend)->every(
                         fn ($month): bool => $month['work_minutes'] === 0
                     )
-            );
+            )
+            ->assertViewHas(
+                'anomalies',
+                fn ($anomalies): bool => $anomalies['late'] === 0
+                    && $anomalies['early'] === 0
+                    && $anomalies['long_hours'] === 0
+                    && $anomalies['late_count'] === 0
+                    && $anomalies['early_leave_count'] === 0
+                    && $anomalies['long_work_count'] === 0
+            )
+            ->assertSee('遅刻回数')
+            ->assertSee('早退回数')
+            ->assertSee('長時間労働日数')
+            ->assertSee('0 回')
+            ->assertSee('0 日');
     }
 
     public function test_incomplete_attendance_is_excluded_from_work_hours(): void
