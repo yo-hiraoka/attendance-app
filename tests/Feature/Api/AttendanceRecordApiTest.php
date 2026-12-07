@@ -499,6 +499,23 @@ class AttendanceRecordApiTest extends TestCase
         ]);
     }
 
+    public function test_guest_put_update_returns_401_without_changing_attendance(): void
+    {
+        $attendance = Attendance::factory()->create();
+
+        $this->putJson(
+            '/api/v1/attendance-records/'.$attendance->id,
+            ['comment' => '未認証PUT更新']
+        )
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'Unauthenticated.');
+
+        $this->assertDatabaseMissing('attendances', [
+            'id' => $attendance->id,
+            'note' => '未認証PUT更新',
+        ]);
+    }
+
     public function test_guest_cannot_delete_attendance(): void
     {
         $attendance = Attendance::factory()->create();
