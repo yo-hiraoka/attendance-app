@@ -6,6 +6,7 @@ use App\Models\Concerns\UsesUtcTimestamps;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Date;
@@ -51,17 +52,26 @@ class User extends Authenticatable implements MustVerifyEmail
         return Attribute::get(fn ($value) => $value === null ? null : Date::parse($value, 'UTC'))->withoutObjectCaching();
     }
 
-    public function attendances()
+    /**
+     * ユーザーの勤怠記録を取得する。
+     */
+    public function attendances(): HasMany
     {
         return $this->hasMany(Attendance::class);
     }
 
-    public function correctionRequests()
+    /**
+     * ユーザーが提出した勤怠修正申請を取得する。
+     */
+    public function correctionRequests(): HasMany
     {
         return $this->hasMany(StampCorrectionRequest::class);
     }
 
-    public function approvedCorrectionRequests()
+    /**
+     * ユーザーが承認担当者となった勤怠修正申請を取得する。
+     */
+    public function approvedCorrectionRequests(): HasMany
     {
         return $this->hasMany(StampCorrectionRequest::class, 'approved_by');
     }
