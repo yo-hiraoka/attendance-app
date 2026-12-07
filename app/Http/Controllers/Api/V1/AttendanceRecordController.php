@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\DB;
 
 class AttendanceRecordController extends Controller
 {
+    /**
+     * 勤怠記録を検索条件で絞り込み、ページネーション付きで返す。
+     */
     public function index(
         IndexAttendanceRecordRequest $request
     ): AnonymousResourceCollection {
@@ -51,6 +54,9 @@ class AttendanceRecordController extends Controller
         return AttendanceRecordResource::collection($attendances);
     }
 
+    /**
+     * 指定した勤怠記録と関連するユーザー・休憩・修正申請を返す。
+     */
     public function show(
         Attendance $attendanceRecord
     ): AttendanceRecordResource {
@@ -63,6 +69,9 @@ class AttendanceRecordController extends Controller
         return new AttendanceRecordResource($attendanceRecord);
     }
 
+    /**
+     * 入力された日本時間をUTCに変換して勤怠記録を新規登録する。
+     */
     public function store(
         StoreAttendanceRecordRequest $request
     ): JsonResponse {
@@ -91,6 +100,10 @@ class AttendanceRecordController extends Controller
             ->setStatusCode(201);
     }
 
+    /**
+     * 認可と入力値検証の後、勤怠記録を部分更新する。
+     * 勤務日を変更した場合は関連する休憩・修正申請の日時も更新する。
+     */
     public function update(
         UpdateAttendanceRecordRequest $request,
         Attendance $attendanceRecord
@@ -228,6 +241,9 @@ class AttendanceRecordController extends Controller
         return new AttendanceRecordResource($attendanceRecord);
     }
 
+    /**
+     * 削除権限を確認し、指定した勤怠記録を削除して204を返す。
+     */
     public function destroy(Attendance $attendanceRecord): Response
     {
         $this->authorize('delete', $attendanceRecord);
