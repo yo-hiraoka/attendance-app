@@ -27,6 +27,12 @@ class AttendanceBreakTest extends TestCase
         $user = User::factory()->create();
         $this->clockIn($user);
 
+        // 初回の休憩開始前に「休憩入」ボタンが表示されること。
+        $this->get('/attendance')
+            ->assertOk()
+            ->assertSee('出勤中')
+            ->assertSee('name="action" value="break_in"', false);
+
         $this->travelTo(
             CarbonImmutable::parse('2026-11-09 12:00', 'Asia/Tokyo')
         );
