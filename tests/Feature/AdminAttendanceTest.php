@@ -155,6 +155,8 @@ class AdminAttendanceTest extends TestCase
             ->get('/admin/attendance/'.$attendance->id)
             ->assertOk()
             ->assertSee($user->name)
+            ->assertSee('value="2026年"', false)
+            ->assertSee('value="11月9日"', false)
             ->assertSee('09:00')
             ->assertSee('18:00')
             ->assertSee('12:00')
