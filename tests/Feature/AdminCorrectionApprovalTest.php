@@ -112,6 +112,32 @@ class AdminCorrectionApprovalTest extends TestCase
             );
     }
 
+    public function test_admin_application_tabs_include_requests_from_multiple_users(): void
+    {
+        $admin = $this->createAdmin();
+        $pending = $this->createPendingRequest();
+        $approved = $this->createPendingRequest();
+
+        $approved->update(['status' => 'approved']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.correction.list'))
+            ->assertOk()
+            ->assertSee($pending->user->name)
+            ->assertSee($approved->user->name)
+            ->assertSee(route('admin.correction.show', ['id' => $pending->id]))
+            ->assertSee(route('admin.correction.show', ['id' => $approved->id]))
+            ->assertViewHas('applications', function ($applications) use ($pending, $approved): bool {
+                return $applications->contains(
+                    fn ($row): bool => $row['id'] === $pending->id
+                        && $row['status'] === 'pending'
+                ) && $applications->contains(
+                    fn ($row): bool => $row['id'] === $approved->id
+                        && $row['status'] === 'approved'
+                );
+            });
+    }
+
     public function test_admin_can_view_requested_times_in_jst(): void
     {
         $admin = $this->createAdmin();
