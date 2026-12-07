@@ -90,6 +90,24 @@ class AttendanceStampingTest extends TestCase
             ->assertSee('出勤中');
     }
 
+    public function test_actual_clock_in_is_displayed_on_monthly_list(): void
+    {
+        $this->travelTo(
+            CarbonImmutable::parse('2026-11-09 09:17:00', 'Asia/Tokyo')
+        );
+
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post('/attendance', ['action' => 'clock_in'])
+            ->assertRedirect();
+
+        $this->get('/attendance/list?date=2026-11')
+            ->assertOk()
+            ->assertSee('11/09')
+            ->assertSee('09:17');
+    }
+
     public function test_user_cannot_clock_in_twice_on_same_day(): void
     {
         $user = User::factory()->create();
