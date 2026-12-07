@@ -100,6 +100,50 @@ class AttendanceBreakTest extends TestCase
             ->assertSee('出勤中');
     }
 
+    public function test_actual_multiple_breaks_total_is_displayed_on_monthly_list(): void
+    {
+        $this->travelTo(
+            CarbonImmutable::parse('2026-11-09 09:00:00', 'Asia/Tokyo')
+        );
+
+        $user = User::factory()->create();
+        $this->clockIn($user);
+
+        $this->travelTo(
+            CarbonImmutable::parse('2026-11-09 12:00:00', 'Asia/Tokyo')
+        );
+        $this->post('/attendance', ['action' => 'break_in'])
+            ->assertRedirect();
+
+        $this->get('/attendance')
+            ->assertOk()
+            ->assertSee('休憩戻');
+
+        $this->travel(30)->minutes();
+        $this->post('/attendance', ['action' => 'break_out'])
+            ->assertRedirect();
+
+        $this->travelTo(
+            CarbonImmutable::parse('2026-11-09 15:00:00', 'Asia/Tokyo')
+        );
+        $this->post('/attendance', ['action' => 'break_in'])
+            ->assertRedirect();
+
+        $this->get('/attendance')
+            ->assertOk()
+            ->assertSee('休憩中')
+            ->assertSee('休憩戻');
+
+        $this->travel(15)->minutes();
+        $this->post('/attendance', ['action' => 'break_out'])
+            ->assertRedirect();
+
+        $this->get('/attendance/list?date=2026-11')
+            ->assertOk()
+            ->assertSee('11/09')
+            ->assertSee('0:45');
+    }
+
     public function test_user_cannot_start_break_twice(): void
     {
         $user = User::factory()->create();
