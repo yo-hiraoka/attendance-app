@@ -19,7 +19,7 @@ class AttendanceRecordPolicyTest extends TestCase
         $admin->forceFill(['role' => 'admin'])->save();
         $user = User::factory()->create();
 
-        $policy = new AttendanceRecordPolicy();
+        $policy = new AttendanceRecordPolicy;
 
         $this->assertTrue($policy->before($admin, 'update'));
         $this->assertTrue($policy->before($admin, 'delete'));
