@@ -51,6 +51,21 @@ class AttendanceStampingTest extends TestCase
             ->assertSee('出勤');
     }
 
+    public function test_attendance_page_initially_displays_jst_date_weekday_and_time(): void
+    {
+        $this->travelTo(
+            CarbonImmutable::parse('2026-11-09 00:05:00', 'Asia/Tokyo')
+        );
+
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get('/attendance')
+            ->assertOk()
+            ->assertSee('value="2026年11月9日(月)"', false)
+            ->assertSee('value="00:05"', false);
+    }
+
     public function test_user_can_clock_in_and_time_is_saved_in_utc(): void
     {
         $this->travelTo(
