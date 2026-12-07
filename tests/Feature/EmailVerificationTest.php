@@ -37,7 +37,9 @@ class EmailVerificationTest extends TestCase
         $this->actingAs($user)
             ->get(route('verification.notice'))
             ->assertOk()
-            ->assertSee('メール認証');
+            ->assertSee('メール認証')
+            ->assertSee('href="http://localhost:8025"', false)
+            ->assertSee('認証はこちらから');
     }
 
     public function test_verified_user_can_access_home(): void
