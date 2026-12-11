@@ -18,7 +18,7 @@ class Handler extends ExceptionHandler
         'password_confirmation',
     ];
 
-    protected function shouldReturnJson(Request $request, Throwable $e): bool
+    protected function shouldReturnJson($request, Throwable $e): bool
     {
         return $request->is('api/v1/attendance-records', 'api/v1/attendance-records/*')
             || parent::shouldReturnJson($request, $e);
