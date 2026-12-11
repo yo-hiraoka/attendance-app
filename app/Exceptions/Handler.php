@@ -6,6 +6,7 @@ use App\Models\Attendance;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Request;
+use Throwable;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -16,6 +17,12 @@ class Handler extends ExceptionHandler
         'password',
         'password_confirmation',
     ];
+
+    protected function shouldReturnJson(Request $request, Throwable $e): bool
+    {
+        return $request->is('api/v1/attendance-records', 'api/v1/attendance-records/*')
+            || parent::shouldReturnJson($request, $e);
+    }
 
     public function register(): void
     {
