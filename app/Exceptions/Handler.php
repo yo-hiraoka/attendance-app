@@ -8,6 +8,7 @@ use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Throwable;
 
 class Handler extends ExceptionHandler
 {
@@ -16,6 +17,12 @@ class Handler extends ExceptionHandler
         'password',
         'password_confirmation',
     ];
+
+    protected function shouldReturnJson($request, Throwable $e): bool
+    {
+        return $request->is('api/v1/attendance-records', 'api/v1/attendance-records/*')
+            || parent::shouldReturnJson($request, $e);
+    }
 
     public function register(): void
     {

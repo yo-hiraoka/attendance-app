@@ -264,6 +264,45 @@ class AttendanceRecordApiTest extends TestCase
             ->assertForbidden()->assertDontSee('この操作を実行する権限がありません。');
     }
 
+    public function test_guest_without_json_accept_header_receives_json_401(): void
+    {
+        $attendance = Attendance::factory()->create();
+        $url = '/api/v1/attendance-records';
+
+        $this->post($url, ['date' => '2026-11-12', 'clock_in' => '09:00:00'])
+            ->assertUnauthorized()
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertJsonPath('message', 'Unauthenticated.');
+
+        $this->put($url.'/'.$attendance->id, ['comment' => '未認証更新'])
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'Unauthenticated.');
+
+        $this->patch($url.'/'.$attendance->id, ['comment' => '未認証更新'])
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'Unauthenticated.');
+
+        $this->delete($url.'/'.$attendance->id)
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'Unauthenticated.');
+
+        $this->assertDatabaseHas('attendances', ['id' => $attendance->id]);
+    }
+
+    public function test_api_validation_without_json_accept_header_returns_json_422(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->post('/api/v1/attendance-records', [])
+            ->assertUnprocessable()
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertJsonValidationErrors(['date', 'clock_in'])
+            ->assertJsonPath('errors.date.0', '勤怠日は必須です。')
+            ->assertJsonPath('errors.clock_in.0', '出勤時刻は必須です。');
+
+        $this->assertDatabaseCount('attendances', 0);
+    }
+
     public function test_guest_cannot_create_attendance(): void
     {
         $this->postJson('/api/v1/attendance-records', [
